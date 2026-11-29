@@ -1,7 +1,11 @@
 # KILNSTRIKE — Two-Player Fighting Game
 
+[![Kilnstrike on make.fun](https://make.fun/badge/best-two-player-fighting-game-20261129-1200.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200)
+[![Rank](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/jnesarimas-create/kilnstrike-fighting-game/rank.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200)
+[![Reward](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/jnesarimas-create/kilnstrike-fighting-game/reward.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200)
+
 A sunlit, high-altitude mountain pottery-foundry martial arts fighter for the
-make.fun bounty `best-two-player-fighting-game-20261129-1200`. Two fighters on
+make.fun bounty [`best-two-player-fighting-game-20261129-1200`](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200). Two fighters on
 one screen, health bars, moves with distinct reach and recovery, and a round
 that ends with a winner — judged from its screenshots and source outline.
 
