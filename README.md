@@ -781,3 +781,451 @@ fixed here, verified by pixels.
   1.28× zoom); the rear vambrace still reads as a grey bar on his
   back at thumbnail scale, though narrower and angled.
 
+
+## Revisions 9–12 (post-submit improvement cycle)
+
+Rev 8 submitted as "Plain Locus" (01a229af) and measured **rank 231 of
+5,396 (score 593,694, ~0.2% Top-10)** in round 2 — far below Gemini's
+81% / #6–#14 estimate, which Gemini admitted was miscalibrated
+relative anchoring (scoring each build against the previous revision
+instead of head-to-head against the field). The window stayed open, so
+the entry is being improved in the old Gemini chat, one revision at a
+time, each required to increase the odds.
+
+## Revision 9
+
+Gemini post-mortem + tier-jump plan (cel-shaded art, hitstop drama,
+illustrated stage, arcade HUD, source-outline fix). Built and verified
+(22/22 tests, playtest clean, identical game states to Rev 8, dossier
+159,279/163,840 B). Gemini audited **~#115–#185 (~1.5–3% Top-10)** —
+an increase over Rev 8, but with 6 regressions (flat "Saturn
+hula-hoop" shockwave ring, oversized rotated callout billboards,
+blocky bug-eyed Mara face, floating forearm wire + red horseshoe
+shoulder, orange fist-trail rings pasted over Tark's arm, exports
+buried under helpers).
+
+## Revision 10
+
+All 8 Rev 9 blockers fixed by pixels: vertical-major shockwave disc,
+true-shear arcade banners (~260 px, not ~460 px), quadratic-curve
+Mara face with 3.2·s×1.1·s eyes, forearm bow on the real limb edge,
+one filled crimson sleeve polygon, fist-trail behind the arm, sculpted
+martial boots, every primary export hoisted to its module top, jagged
+ridge peaks, deepened winner dusk. Verified (22/22 tests, playtest
+clean, dossier 163,816/163,840 B — only 24 B headroom). Gemini audited
+**~#55–#115 (~5–9% Top-10)** — a decisive increase over Rev 9, but
+Rev 10 introduced two new bugs: the ridge smoothing rounded peaks
+into domes while an unclipped shading loop drew vertical curtain
+stripes across all 4 shots, and Mara's mouth/jaw-shadow spilled
+outside her tapered jaw.
+
+## Revision 11
+
+Step 0 reclaimed ~4 KiB of dossier headroom first (stripped internal
+body comments, `Math.PI * 2` → `TAU`, deduplicated `roundRectPath`,
+removed `weaponAngle` / `void hip;` / combat.js dead code, dropped
+unused imports) — game/ 163,877 → 160,113 B with zero change to the
+top-of-file export declarations — then fixed all 4 Rev 10 pixel bugs
+plus the art/lighting push, and trimmed again (styles.css minified,
+aria-label/help text shortened) so the dossier fits whole. Gemini's
+Rev 11 target: ~#18–#55 (~15–28% Top-10).
+
+- **Mountains (stage.js):** `ridge()` rewritten — sharp peak
+  vertices with asymmetric beveled shoulders drawn with `lineTo`
+  only (no midpoint smoothing), shading clipped inside the ridge
+  path as diagonal ridge-spine shadow planes running down-left at
+  ~55° from each peak vertex. No vertical trapezoids, no fins
+  poking above the rim: the mountains read as craggy alpine peaks
+  with diagonal facets, verified by looking at the full-width
+  mountain band on 01-cover.
+- **Mara's face (render-fighter.js):** mouth pulled inside the
+  cheek contour (head.x+headR*0.44 to *0.64 at head.y+headR*0.44),
+  jaw-shadow bottom-right corner shifted inward
+  (head.x+headR*0.08, head.y+headR*0.88), headband right endpoint
+  trimmed to head.x+headR*0.80. Verified in 2× crops on cover and
+  block: no floating tick, no tan spill, no protruding band.
+- **Scarf (render-fighter.js):** on thrust, the secondary tail's
+  middle control points lift to sy−6+wave2 / sy−4+wave (endY−4),
+  so clean grey mountain air separates both silk tails from the
+  horizontal glaive shaft (≥10 px clearance on 01-cover).
+- **Shockwave ring & dusk (vfx.js, main.js):** ring size 120 → 82
+  with a vertical gradient stroke (bright pure-white/gold at the
+  strike equator, transparent at the tips) plus a subtle inner echo
+  arc; winner dusk extended to y=660 fading to 0 alpha, so the
+  golden-hour wash dissolves with no seam.
+- **Anatomy & portraits:** subtle bow curves (2–3·s) on all major
+  thighs, calves and sleeves (front forearm uses the outward-from-
+  chest dot-product sign, ±4·s when Tark is grounded); dynamic
+  molten-gold hitstop bounce rim on the striking weapon/lead sleeve
+  and the recoiling jaw/chest while `state.hitstop > 0`; HUD
+  portraits synced to slim 2.4×0.9 eyes with a darker upper lash
+  and smoother jawlines. Cover micro-craft: dark-outlined
+  open-mouth hit-grimace on Tark while in hitstun, blade white
+  specular edge 1.1·s → 1.6·s; 03-spacing gains a pale
+  ground-skimming dust wake under the flying Resonant Wave.
+- **Verification:** 22/22 combat tests pass; playtest CLEAN (0
+  console/page errors, 0 external requests); all 4 shots show
+  identical game states to Rev 8/9/10 (same HP, phase, hitstop
+  9/4/0/0, timers 58/74/66/41) — zero gameplay or timing change;
+  dossier deterministic (two runs byte-identical); dossier text
+  **163,697/163,840 B (143 B headroom, no cut line, all 16 sources
+  whole)**; game/ 162,630 B, 18 files/dirs; index.html 834 B;
+  screenshots 1280×800 at 144,227–149,154 B each. Note for the
+  next revision: the dossier build silently truncates the last
+  source and appends a cut line when the text would exceed the cap
+  (caught here when styles.css was cut at 330 B left out) — any
+  Rev 12 must reclaim budget first.
+
+## Revision 12
+
+Step 0 reclaimed ~4.1 KiB of dossier headroom first, then fixed
+both Rev 11 regressions plus the remaining nitpicks and the
+Top-10 polish push. Gemini's Rev 12 target: ~#20–#55
+(~14–25% Top-10).
+
+- **Step 0 reclaim (render-fighter.js, vfx.js, stage.js, hud.js,
+  main.js):** all 105 static `rgba(R,G,B,A)` literals converted
+  to 8-digit hex `#RRGGBBAA` (dynamic backtick templates left
+  untouched, 1,149 B saved); a tiny font helper
+  `F=(w,s,i='')=>i+w+' '+s+'px system-ui,sans-serif'` replaced
+  29 `ctx.font` assignments (hud.js 10, main.js 15, vfx.js 4),
+  plus a `T()` text helper that compacts the menu
+  font+color+fillText triples in `drawTitle`/`drawMode`/
+  `drawSelect`; the mirrored Mara/Tark face, hair and eye code in
+  `portrait()` now shares one `faceParts()` helper drawn in a
+  translated, x-scaled local space (dir +1 Mara / −1 Tark), keeping
+  `drawHud` at the top of hud.js. Game/ 162,630 → 158,524 B with
+  zero change to any top-of-file export declaration.
+- **Hitstop rim regression (render-fighter.js):** the opaque
+  yellow `if (state.hitstop > 0)` stroke block is deleted outright
+  (~550 B freed) — no more yellow marker stripes across Mara's
+  shoulder/chest or Tark's bicep/chest and gauntlet on 01-cover
+  and 02-block. Replaced in the `drawVfx` front pass (after both
+  fighters, so it washes their edges) by one soft radial molten
+  light wash — alpha 0.24, `'lighter'`, radius 230 around
+  `state.lastHit`, gated on `state.lastHit.kind !== 'block'` so
+  01-cover glows and 02-block stays clean cool cyan.
+- **Scarf shark fin (render-fighter.js):** on thrust the
+  secondary tail now starts at sy+6 with control points sy−2+wave2
+  / sy+2+wave and tip chest.y+endY+8+wave2, so it stays strictly
+  below the main ribbon's spine while keeping clean air above the
+  horizontal spear shaft (verified in 2× crops on 01-cover).
+- **Mountains (stage.js):** each shaded slope triangle now runs
+  from its peak down to ARENA_H along a consistent diagonal
+  (px−95, py+150 / sh[0]−85, sh[1]+150, clipped inside `path()`),
+  so every facet runs smoothly from peak into the valley mist —
+  no more floating py+38 dark wedges near the crests.
+- **03-spacing dust wake (vfx.js):** the invisible beige 34×3
+  slit is now a layered warm-shadow ellipse
+  (`#5a462d38`, 46×5 px at `pr.x`, FLOOR_Y−2) plus three trailing
+  angled bright-cream/gold wisps kicking back-upward from FLOOR_Y
+  behind `pr.x − pr.vx·5..14` — visible at 256×160 thumbnail
+  scale (verified in a 2× crop).
+- **Garment craft (render-fighter.js):** knee-fold crease plus a
+  short inner-thigh crease on Tark's foundry trousers; a panel
+  crease down Mara's flared split-coat front; a crisp sunlit
+  shoulder rim (`#fff8ea8c`, 2·s) and a lapel seam along the skin-V
+  edge on Mara's indigo coat. 02-block's rear-boot pushback dust
+  is brighter (`#ecdfc2`) and larger (12+(i%3)·5 px, life 26+i·4).
+- **Verification:** 22/22 combat tests pass; playtest CLEAN twice
+  (0 console/page errors, 0 external requests; second run's
+  screenshots byte-identical to the first); all 4 shots show
+  identical game states to Rev 8/9/10/11 (same HP, phase, hitstop
+  9/4/0/0, timers 58/74/66/41) — zero gameplay or timing change;
+  dossier deterministic (two runs byte-identical, sha256
+  `6c1cdde7…`); dossier text **160,981/163,840 B (2,859 B
+  headroom, NO cut line, all 16 sources whole)** — Rev 10's
+  dossier did carry a cut line (shots.js truncated, 1,182 B left
+  out) despite its report claiming none, which is why the cut-line
+  grep is now a required check; game/ 159,914 B, 16 files;
+  index.html 793 B; screenshots 1280×800 at 144,081–149,257 B
+  each; contact sheet rebuilt (113,082 B). Pixel-verified by
+  looking at all 4 JPEGs plus 10 2× crops: no yellow strokes on
+  either fighter, scarf tucked with clean air, mountains fully
+  faceted to the mist, dust wake visible, glow soft on 01-cover
+  only, portraits intact after the shared-helper refactor.
+
+## Revision 14
+
+Fixes all 3 Rev 13 regressions plus the Cover/Spacing kinetic
+readability and upper-sky polish. Gemini's Rev 14 target:
+~#12–#38 (~22–34% Top-10). Rev 13 headroom was only 203 B
+against ~450–800 B of planned additions, so the revision opens
+with a byte reclaim (colour-literal aliases + a trimmed
+aria-label), the same zero-outline-impact pattern as Rev 12's
+Step 0.
+
+- **Byte reclaim (559 B):** `PALETTE.ink` → `INK`,
+  `'#c9a24b'` → `BR`, `'#7a5a34'` → `WD` in render-fighter.js
+  (211 B, const placed after `drawFighter` so the top-of-file
+  export stays first); `'#17151c'` → `INK`, `'#c9a24b'` → `BR`,
+  `'#fff8ea'` → `W` in hud.js (126 B); `'#17151c'` → `INK` in
+  main.js (39 B); `'#ff7a2a'`/`'#ffd97a'`/`'#ffd447'`/`'#ff9a3c'`
+  → `OR`/`GD`/`YL`/`AM` in vfx.js (116 B); the canvas
+  aria-label in index.html shortened to the game name (67 B —
+  the `#help` paragraph already lists the full controls).
+  All alias consts sit after the file's first export, so the
+  dossier-view/v1 outline is untouched.
+- **04-winner sunbeams (vfx.js → main.js):** the 4 hard-edged
+  `#ffca6a14` planks are deleted from the `drawVfx` front pass
+  (417 B freed). In their place, 3 gentle diagonal rays live in
+  `drawWorld()` right after the winner halo and before
+  `drawVfx('behind')`/`drawFighter()`, starting above the top
+  edge (y=−20) with a vertical gradient fading `#ffd98a24` →
+  `#ffd98a00` before the stone tiles — zero hard cuts at y=120
+  or FLOOR_Y, zero glare bars across Mara's face or Tark's head
+  (verified in a 2× crop beside the K.O. plaque).
+- **02-block fisttrail (vfx.js):** the wake had vanished because
+  the block event's `e.dir` is the defender's facing (−1, Mara
+  facing left), so the trail spawned at `e.x−76` deep inside
+  Tark's torso pointing the wrong way. Now anchored at the back
+  rim of Tark's gauntlet (`e.x + d*52`, y `e.y+8`/`+22`, sizes
+  52/38) with the tip direction flipped to `p.x + d*L`
+  (L≈65–85 px), so fiery amber-gold wedges stream backward
+  past his elbow and shoulder, still on the `behind:true` layer
+  — one wedge visibly peeks over the top edge of the gauntlet
+  in the 2× crop.
+- **Mara's front leg (render-fighter.js):** top gradient stop
+  `c.light` → `#254682`, bottom → `#122347`. Caught while
+  fixing it: the gradient vector was `(0, hip.y, 0, 0)` — it ran
+  *up* from the hip, so every leg point below the hip clamped
+  to the stop-0 colour and the stop-1 colour could never show
+  (that is why the leg was a flat periwinkle patch). The vector
+  is now `(0, hip.y, 0, FLOOR_Y)` so the `#254682` → `#122347`
+  transition genuinely spans hip to ankle. Pixel samples on
+  02-block/03-spacing/01-cover read deep cobalt
+  (e.g. `(37, 67, 127)` ≈ `#254682` at the hip).
+- **01-cover lunge echo (main.js):** the single 0.16-alpha ghost
+  is now a crisp 2-step trailing echo (−14 px @ 0.18, −28 px @
+  0.09, floor shadow still skipped) plus 3 subtle horizontal
+  cobalt-white speed-lines off Mara's back shoulder/heel — the
+  2× crop shows a layered trailing silhouette and the lines,
+  not a smudge. The twin bronze glaive prongs' white specular
+  edge is brighter (`1.6·s` → `2.0·s` in `crescentBlade`) and the
+  small front white core star shifts +4 px forward (`*12` → `*16`).
+- **03-spacing dust wake (vfx.js):** 3 crisp low-slung
+  warm-ivory slivers (`#fff0c888`, 2 px tall, 22–34 px long)
+  skim just above the soft dust puffs (FLOOR_Y−5..−11) — visible
+  as bright cream streaks in the 2× crop, where Rev 13's wake
+  nearly vanished into the beige flagstones.
+- **Upper-sky atmosphere (vfx.js):** the outer hitstop
+  speedlines on 01-cover are brighter (`#fff8ea29` →
+  `#fff8ea42`) and slightly thicker (lineWidth 3 → 4), so the
+  open upper-left/upper-right sky frames the Counter-Hit clash
+  without competing with the HUD.
+- **Verification:** 22/22 combat tests pass; playtest CLEAN twice
+  (0 console/page errors, 0 external requests; second run's
+  screenshots byte-identical to the first); all 4 shots show
+  identical game states to Rev 8/9/10/11/12/13 (same HP, phase,
+  hitstop 9/4/0/0, timers 58/74/66/41) — zero gameplay or timing
+  change; dossier deterministic (two runs byte-identical, sha256
+  `31c80f6c…`); dossier text **163,705/163,840 B (135 B real
+  headroom, NO cut line, all 16 sources whole)**; game/ 162,638 B,
+  16 files; index.html 726 B; screenshots 1280×800 at
+  145,767–151,917 B each; contact sheet rebuilt (115,102 B).
+  Pixel-verified by looking at all 4 JPEGs plus 4 2× crops:
+  beams soft behind the fighters, fisttrail wedge over the
+  gauntlet, Mara's legs deep cobalt on all shots, dust slivers
+  visible, ghost echo crisp with speed-lines, contact sheet
+  distinct at thumbnail scale.
+
+## Revision 13
+
+Fixed all 4 Rev 12 pixel glitches plus the cel-shading and action-
+drama push. Gemini audited **~#20–#55 (~13–22% Top-10)** — an
+increase over Rev 12, but with 3 regressions (sunbeam planks
+slicing over both fighters on 04-winner, the 02-block punch wake
+vanishing behind Tark, Mara's front leg turning pastel periwinkle).
+
+- **04-winner halo (main.js):** dusk + winner halo moved inside
+  `drawWorld()` right after `drawStage()`, before
+  `drawVfx('behind')`/`drawFighter()`, in world coords around
+  `(winner.x, winner.y − 90)` — Mara's coat is deep Cobalt Indigo
+  again, no fog, crisp ink outlines, genuine backlit rim.
+- **03-spacing tic-tacs → dust wake (vfx.js):** the 3 hard
+  `#ffe9b0b3` ellipses replaced by a continuous low-alpha
+  horizontal ribbon (rx 58 at FLOOR_Y − 4) + 5 overlapping soft
+  puffs (`#d8c9a845`/`#f5ebd455`, radii 10–22 px).
+- **Mountain shadows (stage.js):** true 4-point ridge-to-valley
+  facets (`moveTo(px,py)` → `lineTo(sh)` → `lineTo(sh−95, +150)`
+  → `lineTo(px−105, +150)`), shaded only on slopes facing away
+  from the upper-right sun — no more narrow diagonal stripes.
+- **Fisttrail + cover bloom (vfx.js):** the two fisttrail C-arcs
+  replaced by 3 tapered horizontal fiery streaks per particle
+  shooting backward (−dir) from the gauntlet; hitstop lighter wash
+  radius 230 → 145; flare center opacity 0.55 → 0.72.
+- **Cel-shading & drama (render-fighter.js, main.js, vfx.js):**
+  directional torso gradients (Mara `#2c5296` → `#162c56`,
+  Tark `#d4352e` → `#8a1d19`, trousers `#5c493d` → `#34271f`);
+  dark-indigo `#1e1a3659` overlap shadows under Mara's sash and
+  Tark's harness; translucent bronze-gold speed cone on Mara's
+  thrusting glaive; 2-frame cobalt motion ghost on heavy
+  counter-hits (alpha 0.16, −16 px); 4 diagonal warm sunbeams
+  (`#ffca6a14`, `'lighter'`) on 04-winner; parchment outline
+  (`#fff8eabf`, 3 px) behind the nameplates and ROUND 3; duel-ring
+  deepened `#b39a72` → `#9b7f52` + inner shadow.
+- **Verification:** 22/22 combat tests pass; playtest CLEAN (0
+  console/page errors, 0 external requests); identical game states
+  to Rev 12 (hitstop 9/4/0/0, timers 58/74/66/41); dossier
+  deterministic (two runs byte-identical, sha256 `9bb78ccc…`);
+  dossier text **163,637/163,840 B (203 B headroom, NO cut line,
+  all 16 sources whole)** — the edits added 2,878 B against
+  2,859 B of headroom and a 222 B trim pass reclaimed the
+  overflow; game/ 162,570 B, 16 files; screenshots 1280×800 at
+  148,843 / 143,680 / 148,731 / 152,089 B; contact sheet rebuilt
+  (113,896 B). Two honest caveats carried into Rev 14: the speed
+  cone is subtle (mostly covered by the starburst), and the new
+  fisttrail streaks are barely visible in the frozen frame.
+
+## Revision 15
+
+Fixes all 3 Rev 14 regressions plus the final Cover/Spacing
+micro-craft. Gemini's Rev 15 target: ~#10–#35 (~24–36% Top-10)
+— near the ceiling of this 2D vector rig, a real Top-10
+doorstep shot. Rev 14 headroom was only 135 B against
+~450–800 B of planned additions, so the revision opens with a
+byte reclaim (string-literal aliases), the same
+zero-outline-impact pattern as Rev 12's Step 0 and Rev 14's
+reclaim.
+
+- **Byte reclaim (564 B, render-fighter.js):** the nine most
+  repeated string literals aliased to 1–2-letter consts
+  (`'round'` → `R`, `'tark'` → `TK`, `'mara'` → `MR`,
+  `'attack'` → `AT`, `'thrust'` → `TH`, `'wave'` → `WV`,
+  `'blockstun'` → `BS`, `'hitstun'` → `HS`, `'crouch'` → `CR`)
+  — all uses are values/comparisons (no object keys, verified by
+  grep), all alias names were free. The const sits at line 606,
+  before `POSE_TYPE` (the only module-evaluation-time use) and
+  after `drawFighter` (line 7), so the top-of-file export
+  outline is untouched. Caught during verification: placing the
+  const after `POSE_TYPE` threw a TDZ error
+  (`Cannot access 'TH' before initialization`) that broke the
+  `?shot=` capture — moved before `POSE_TYPE`, imports clean.
+- **02-block punch wake, actually visible (vfx.js):** the
+  behind:true wedges are longer (spawn sizes 52/38 → 84/64, so
+  L0 78 → 126 px) and spread vertically (oy −8/0/+8 → −22/0/+22,
+  top wedge flicked +10 px upward at the tip) so the fiery
+  amber-gold trails burst past Tark's back and above his crimson
+  shoulder/pauldron instead of hiding inside his torso; paired
+  with a short front-layer molten rim-flare (alpha 0.55, size 20,
+  at the gauntlet's back rim) so warm attack energy contrasts
+  against the electric-cyan shield even at 256×160. Verified in
+  a 2× crop: an orange streak streams above/behind the shoulder
+  and orange chevrons hug the gauntlet's top and bottom edges,
+  never touching his bare forearm or crossing the shield.
+- **Leg gradient vector + ghost cleanup (render-fighter.js,
+  main.js):** Gemini disputed Rev 14's premise — the
+  `(0, hip.y, 0, FLOOR_Y)` vector stretches stop-1 to local
+  y = +668 (668 px underground), so legs only traverse ~10% of
+  their gradient and render flat `#24437e` / `#58453a`. The
+  vector is restored to `(0, hip.y, 0, 0)` with Rev 14's
+  corrected stops (`#254682` → `#122347` Mara, `#5c493d` →
+  `#34271f` Tark), so both front legs shade smoothly from thigh
+  to boot, deep cobalt / warm brown, no flat patch, no
+  periwinkle (verified by looking). The ghost pass now also
+  overrides `hair: '#3a5c9e'` and `accent: '#6f93d4'` and draws
+  outlines in `#2c5296` instead of black INK (module-level
+  `let INK`, reset to `PALETTE.ink` on every non-ghost call), so
+  the 2-step echo is a clean cobalt-blue afterimage with zero
+  dark hair-bun smudges; the 3 dash lines move 18 px further
+  back (`62 + i·14`) with tapered strokes (2.5/1.9/1.3 px, each
+  line stroked separately — a single post-loop `stroke()` would
+  apply the last width to all three) and sit in open air behind
+  Mara's back.
+- **Final micro-craft (vfx.js):** `drawHitstopAtmosphere`'s
+  uniform 4 px round-capped radial lines are now tapered needle
+  wedges (pinpoint inner tips flaring to 5 px at the frame edge,
+  `#fff8ea42`) — verified in a 2× crop of the upper sky, they
+  read hand-inked rather than uniform strokes; 03-spacing's 3
+  horizontal `fillRect` floor slivers are now sleek pointed wind
+  needles (point at the trailing end, 2 px base at the leading
+  end) — pixel scan confirms they are the brightest marks in the
+  wake band (`(255,222,166)` at x≈581–592, y≈646–651).
+- **Verification:** 22/22 combat tests pass; playtest CLEAN (0
+  console/page errors, 0 external requests); all 4 shots show
+  identical game states to Rev 8/9/10/11/12/13/14 (same HP,
+  phase, hitstop 9/4/0/0, timers 58/74/66/41) — zero gameplay or
+  timing change; dossier deterministic (two runs byte-identical,
+  sha256 `fa590621…`); dossier text **163,616/163,840 B (224 B
+  real headroom, NO cut line, all 16 sources whole)**; game/
+  162,549 B, 16 files; index.html 726 B; screenshots 1280×800 at
+  150,503 / 145,225 / 148,708 / 150,497 B; contact sheet rebuilt
+  (114,383 B). Pixel-verified by looking at all 4 JPEGs plus 5
+  2× crops: wake + rim-flare on 02-block, smooth leg gradients
+  on all shots, clean cobalt ghost with dash lines in open air
+  on 01-cover, tapered speedline wedges, pointed dust needles,
+  04-winner unchanged (deep cobalt Mara, soft beams behind her,
+  no hard cuts, no glare bars).
+
+## Revision 16
+
+Fixes Gemini's Rev 15 blockers: the `addParticle()` field-drop bug and
+the 01-cover lead-arm separation. Gemini's Rev 16 target: ~#10–#30
+(~25–36% Top-10) — fast surgical polish only; the deeper art pass for
+a 50%+ Top-10 lock (multi-layer graphic-novel shading, textured
+brush-ink outlines, drifting kiln embers, depth-of-field mist) stays
+out of scope. Rev 15 headroom was only 224 B against ~800 B of
+planned additions, so the revision opens with a byte reclaim (the
+`ctx` → `q` parameter rename in `drawFighter`/`drawVfx`, plus a
+`Math.hypot` → `H` alias) — zero outline impact, exports untouched.
+
+- **CODE BUG — `addParticle()` drops `points` and `rim` (vfx.js):**
+  the particle copier now preserves `points: p.points || 0` and
+  `rim: !!p.rim`. This instantly activates the Cover's intended
+  asymmetric 6-point white core flash (the `spikes === 6` branch in
+  `drawVfx` was dead code until now) and stops the front-layer rim
+  particle rendering at 100% opacity over Tark's gauntlet.
+- **02-block gauntlet rim + wake breakout (vfx.js):** the rim
+  particle now draws two curved outer-edge molten crescents hugging
+  strictly the top/bottom silhouette edges of the gauntlet
+  (oy −18/+18, alpha 0.55, centre triangle skipped so nothing pastes
+  over the iron fist); the behind:true wake spreads wider
+  (oy −28/−4/+24) and lengthens (size 84 → 108, L ≈ 160) so fiery
+  amber wedges break out into open mountain air past Tark's back
+  shoulder. Verified in 3× crops: gauntlet dark with a clean orange
+  top rim arc, no yellow triangle over its centre, orange wake
+  streaking behind his shoulder.
+- **01-cover lead-arm separation (render-fighter.js, main.js):**
+  Mara's tucked rear upper arm darkens (`armDark` `#0e1c38` for
+  Mara) and a crisp near-white (`#e8f1ff`, 2·s) sunlit highlight
+  runs along the top of her thrusting lead sleeve (chest → elbowF →
+  frontHand, upper-arm normal picked as the upward side, forearm
+  normal taken from the existing chest-side flip) so the lead arm
+  separates from her chest silhouette; the 3 cobalt dash lines
+  behind her are now tapered needle triangles (apex at the fighter,
+  5 px base at the far tip, matching the hitstop speedlines).
+  Verified in 2× crops: clean cobalt ghost echoes, needle streaks
+  in open air, asymmetric 6-point star with uneven spike lengths.
+- **Byte reclaim (1,322 B):** `drawFighter`'s `ctx` parameter
+  renamed to `q` (290 uses, lines 7–604), `drawVfx`'s `ctx`
+  renamed to `q` (305 uses, lines 147–588) — verified free
+  identifiers in both ranges, no `ctx` inside strings, closures
+  (`lune`, `elbowFor`, `rot`) rename uniformly. `Math.hypot` →
+  `H` (12 uses, alias appended to the line-606 const, after
+  `drawFighter`, before `POSE_TYPE`). `'#ffffff'` → `'#fff'` (5×),
+  `behind: true` → `behind: 1` (9×, truthiness-only). CAUGHT during
+  verification: the first playtest run failed with `ctx is not
+  defined` — the highlight edit had added 9 lines inside
+  `drawFighter`, pushing its true end from 604 to 613, so the
+  hardcoded rename range missed the KO-ember tail (5 uses, lines
+  605–613); fixed by renaming the tail and re-checking with an
+  enclosing-function scan (zero leftovers in both files). Lesson:
+  hardcoded line ranges go stale when earlier edits in the same
+  script insert lines — derive rename ranges from function
+  boundaries after the feature edits.
+- **Verification:** 22/22 combat tests pass; playtest CLEAN (0
+  console/page errors, 0 external requests); all 4 shots show
+  identical game states to Rev 8–15 (same HP, phase, hitstop
+  9/4/0/0, timers 58/74/66/41) — zero gameplay or timing change;
+  dossier deterministic (two runs byte-identical, sha256
+  `8e09ce15…`); dossier text **163,116/163,840 B (724 B real
+  headroom, NO cut line, all 16 sources whole)**; game/ 162,049 B,
+  16 files; index.html 726 B; screenshots 1280×800 at 150,697 /
+  145,411 / 148,945 / 151,137 B; contact sheet rebuilt (114,546 B).
+  Pixel-verified by looking at all 4 JPEGs plus 6 crops: rim arcs +
+  wake breakout on 02-block, asymmetric star + arm highlight +
+  needle streaks on 01-cover, dust wake on 03-spacing, deep cobalt
+  Mara + soft beams on 04-winner, contact sheet distinct at
+  thumbnail scale. Honest caveats: the lead-arm highlight is crisp
+  but subtle (~2 px, reads best at full res); the bottom rim arc on
+  the gauntlet is fainter than the top one at alpha 0.55.

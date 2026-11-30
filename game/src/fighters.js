@@ -4,18 +4,6 @@ import { METER_MAX } from './config.js';
 
 export const MOVE_KINDS = ['strike', 'throw', 'projectile', 'leap', 'unblockable'];
 
-function mv(o) {
-  return {
-    id: o.id, name: o.name, input: o.input,
-    startup: o.startup, active: o.active, recovery: o.recovery,
-    blockAdv: o.blockAdv, damage: o.damage, range: o.range,
-    height: o.height || 'mid', kind: o.kind || 'strike',
-    meterCost: o.meterCost || 0, meterGain: o.meterGain ?? 8,
-    hitstop: o.hitstop ?? 6, knockdown: !!o.knockdown, launch: !!o.launch,
-    pushback: o.pushback ?? 26, leap: o.leap || null, airOnly: !!o.airOnly,
-  };
-}
-
 export const ROSTER = {
   mara: {
     id: 'mara', name: 'MARA', epithet: 'The Bell-Mender', role: 'Mid-range polearm zoner',
@@ -60,6 +48,19 @@ export const ROSTER = {
     },
   },
 };
+
+
+function mv(o) {
+  return {
+    id: o.id, name: o.name, input: o.input,
+    startup: o.startup, active: o.active, recovery: o.recovery,
+    blockAdv: o.blockAdv, damage: o.damage, range: o.range,
+    height: o.height || 'mid', kind: o.kind || 'strike',
+    meterCost: o.meterCost || 0, meterGain: o.meterGain ?? 8,
+    hitstop: o.hitstop ?? 6, knockdown: !!o.knockdown, launch: !!o.launch,
+    pushback: o.pushback ?? 26, leap: o.leap || null, airOnly: !!o.airOnly,
+  };
+}
 
 export const FIGHTER_IDS = Object.keys(ROSTER);
 
