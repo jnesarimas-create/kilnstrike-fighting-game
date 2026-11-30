@@ -541,8 +541,7 @@ export function drawFighter(q, fighter, state, frame, ghost) {
       q.strokeStyle = '#8cb2ff59'; q.lineWidth = 1.4 * s;
       q.beginPath();
       q.moveTo(chest.x + nx2 * foreW * 0.32, chest.y + ny2 * foreW * 0.32);
-      q.lineTo(elbowF.x + nx2 * foreW * 0.32, elbowF.y + ny2 * foreW * 0.32);
-      q.lineTo(frontHand.x - fnx * foreW * 0.32, frontHand.y - fny * foreW * 0.32);
+      q.quadraticCurveTo(elbowF.x + nx2 * foreW * 0.32, elbowF.y + ny2 * foreW * 0.32, frontHand.x - fnx * foreW * 0.32, frontHand.y - fny * foreW * 0.32);
       q.stroke();
     }
     q.strokeStyle = c.accent;
