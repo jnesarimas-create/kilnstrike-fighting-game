@@ -69,12 +69,8 @@ export function handleEvents(state) {
       }
 
       addParticle(state, {
-        x: e.x + (e.dir || 1) * 185, y: e.y + 8, life: 16, size: 62,
+        x: e.x + (e.dir || 1) * 185, y: e.y + 15, life: 16, size: 62, al: 0.78,
         color: AM, kind: 'fisttrail', dir: e.dir || 1, behind: 1,
-      });
-      addParticle(state, {
-        x: e.x + (e.dir || 1) * 185, y: e.y + 22, life: 14, size: 62,
-        color: YL, kind: 'fisttrail', dir: e.dir || 1, behind: 1,
       });
       addParticle(state, {
         x: e.x + (e.dir || 1) * 52, y: e.y + 8, life: 12, size: 20,
@@ -123,25 +119,25 @@ export function handleEvents(state) {
 }
 
 const OR='#ff7a2a',GD='#ffd97a',YL='#ffd447',AM='#ff9a3c';
-export function drawHitstopAtmosphere(ctx, state) {
+export function drawHitstopAtmosphere(q, state) {
   if (!state.hitstop || state.hitstop <= 0) return;
   const cx = state.lastHit ? state.lastHit.x : (state.p1.x + state.p2.x) / 2;
   const cy = state.lastHit ? state.lastHit.y : 420;
-  ctx.save();
-  ctx.fillStyle = '#1e1a3624';
-  ctx.fillRect(-40, -40, 1360, 880);
-  ctx.fillStyle = '#fff8ea42';
+  q.save();
+  q.fillStyle = '#1e1a3624';
+  q.fillRect(-40, -40, 1360, 880);
+  q.fillStyle = '#fff8ea42';
   for (let i = 0; i < 26; i++) {
     const a = (i / 26) * TAU + 0.12, co = Math.cos(a), si = Math.sin(a);
     const r0 = 130 + ((i * 53) % 70), r1 = r0 + 90 + ((i * 29) % 80);
     const ox = cx + co * r1, oy = cy + si * r1 * 0.8;
-    ctx.beginPath();
-    ctx.moveTo(cx + co * r0, cy + si * r0 * 0.8);
-    ctx.lineTo(ox - si * 2.5, oy + co * 2.5);
-    ctx.lineTo(ox + si * 2.5, oy - co * 2.5);
-    ctx.closePath(); ctx.fill();
+    q.beginPath();
+    q.moveTo(cx + co * r0, cy + si * r0 * 0.8);
+    q.lineTo(ox - si * 2.5, oy + co * 2.5);
+    q.lineTo(ox + si * 2.5, oy - co * 2.5);
+    q.closePath(); q.fill();
   }
-  ctx.restore();
+  q.restore();
 }
 
 export function drawVfx(q, state, layer = 'front') {
@@ -290,11 +286,18 @@ export function drawVfx(q, state, layer = 'front') {
       q.restore();
     } else if (p.kind === 'fisttrail') {
       q.save();
-      q.globalAlpha = Math.min(1, t * 1.8) * (p.rim ? 0.55 : 1);
       const d = p.dir || 1;
+      if (!p.rim) {
+        q.globalAlpha = Math.min(1, t * 1.8) * 0.16;
+        q.fillStyle = AM;
+        q.beginPath();
+        q.ellipse(p.x + d * p.size * 0.75, p.y + 8, p.size * 0.95, 30, 0, 0, TAU);
+        q.fill();
+      }
+      q.globalAlpha = Math.min(1, t * 1.8) * (p.rim ? 0.55 : p.al || 1);
       for (let i = 0; i < 3; i++) {
         if (p.rim && i === 1) continue;
-        const L = p.size * (p.rim ? 2.4 : 1.5 - i * 0.35), w = p.rim ? 3 : 7 - i * 1.5, oy = p.rim ? (i ? 18 : -18) : [-12, 8, 26][i], sg = p.rim ? (i ? 1 : -1) : 0;
+        const L = p.size * (p.rim ? 2.4 : [1.65, 1.15, 0.85][i]), w = p.rim ? 3 : [8, 5, 3][i], oy = p.rim ? (i ? 18 : -18) : [-16, 2, 28][i], sg = p.rim ? (i ? 1 : -1) : 0;
         q.fillStyle = p.rim ? p.color : i % 2 ? YL : AM;
         q.beginPath();
         q.moveTo(p.x, p.y + oy - w);
@@ -483,14 +486,14 @@ export function drawVfx(q, state, layer = 'front') {
     q.globalAlpha = 0.95;
 
     const glow = q.createRadialGradient(pr.x, pr.y, 4, pr.x, pr.y, 96);
-    glow.addColorStop(0, '#ffd97aa6');
+    glow.addColorStop(0, '#ffd97acc');
     glow.addColorStop(1, '#ffd97a00');
     q.fillStyle = glow;
     q.beginPath();
     q.arc(pr.x, pr.y, 80, 0, TAU);
     q.fill();
 
-    for (const [off, a] of [[-pr.vx * 3, 0.5], [-pr.vx * 6, 0.32], [-pr.vx * 9, 0.18]]) {
+    for (const [off, a] of [[-pr.vx * 3, 0.6], [-pr.vx * 6, 0.32], [-pr.vx * 9, 0.18]]) {
       q.strokeStyle = `rgba(255,217,122,${a})`;
       q.lineWidth = 3;
       q.lineCap = 'round';
@@ -589,26 +592,26 @@ export function drawVfx(q, state, layer = 'front') {
   }
 }
 
-export function drawFlash(ctx, state, hit) {
+export function drawFlash(q, state, hit) {
   if (!state.flash || state.flash <= 0) return;
   const a = Math.min(1, state.flash);
-  const g = ctx.createRadialGradient(640, 400, 220, 640, 400, 780);
+  const g = q.createRadialGradient(640, 400, 220, 640, 400, 780);
   g.addColorStop(0, '#ffbe5a00');
   g.addColorStop(1, `rgba(255,150,40,${0.40 * a})`);
-  ctx.save();
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 1280, 800);
+  q.save();
+  q.fillStyle = g;
+  q.fillRect(0, 0, 1280, 800);
   if (hit && state.lastHit && state.lastHit.kind !== 'block') {
     const dir = state.lastHit.dir || 1;
 
-    ctx.globalAlpha = 0.5 * a;
-    ctx.fillStyle = GD;
-    ctx.beginPath();
-    ctx.moveTo(hit.x, hit.y);
-    ctx.lineTo(hit.x - dir * 46, hit.y - 6);
-    ctx.lineTo(hit.x - dir * 46, hit.y + 6);
-    ctx.closePath();
-    ctx.fill();
+    q.globalAlpha = 0.5 * a;
+    q.fillStyle = GD;
+    q.beginPath();
+    q.moveTo(hit.x, hit.y);
+    q.lineTo(hit.x - dir * 46, hit.y - 6);
+    q.lineTo(hit.x - dir * 46, hit.y + 6);
+    q.closePath();
+    q.fill();
 
     const streaks = [
       [0, 170, 8], [0.28, 130, 6], [-0.3, 120, 6],
@@ -621,41 +624,41 @@ export function drawFlash(ctx, state, hit) {
       const px = -uy, py = ux;
       const bx = hit.x + ux * 30, by = hit.y + uy * 30;
       const tx = hit.x + ux * (30 + len), ty = hit.y + uy * (30 + len);
-      ctx.globalAlpha = 0.7 * a;
-      ctx.fillStyle = AM;
-      ctx.beginPath();
-      ctx.moveTo(bx - px * w, by - py * w);
-      ctx.lineTo(tx, ty);
-      ctx.lineTo(bx + px * w, by + py * w);
-      ctx.closePath();
-      ctx.fill();
-      ctx.globalAlpha = 0.9 * a;
-      ctx.fillStyle = '#fff8ea';
-      ctx.beginPath();
-      ctx.moveTo(bx - px * w * 0.45, by - py * w * 0.45);
-      ctx.lineTo(tx, ty);
-      ctx.lineTo(bx + px * w * 0.45, by + py * w * 0.45);
-      ctx.closePath();
-      ctx.fill();
+      q.globalAlpha = 0.7 * a;
+      q.fillStyle = AM;
+      q.beginPath();
+      q.moveTo(bx - px * w, by - py * w);
+      q.lineTo(tx, ty);
+      q.lineTo(bx + px * w, by + py * w);
+      q.closePath();
+      q.fill();
+      q.globalAlpha = 0.9 * a;
+      q.fillStyle = '#fff8ea';
+      q.beginPath();
+      q.moveTo(bx - px * w * 0.45, by - py * w * 0.45);
+      q.lineTo(tx, ty);
+      q.lineTo(bx + px * w * 0.45, by + py * w * 0.45);
+      q.closePath();
+      q.fill();
     }
 
     for (let i = 0; i < 7; i++) {
       const fx = hit.x + dir * (70 + i * 14) + ((i % 2) ? 8 : -8);
       const fy = hit.y - 24 - ((i * 29) % 46);
-      ctx.globalAlpha = 0.95 * a;
-      ctx.fillStyle = i % 2 ? OR : YL;
-      ctx.save();
-      ctx.translate(fx, fy);
-      ctx.rotate(0.4 + i * 0.3);
+      q.globalAlpha = 0.95 * a;
+      q.fillStyle = i % 2 ? OR : YL;
+      q.save();
+      q.translate(fx, fy);
+      q.rotate(0.4 + i * 0.3);
       const fs = 3 + (i % 3);
-      ctx.beginPath();
-      ctx.moveTo(0, -fs * 1.8); ctx.lineTo(fs, 0); ctx.lineTo(0, fs * 1.8); ctx.lineTo(-fs, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#17151ce6';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.restore();
+      q.beginPath();
+      q.moveTo(0, -fs * 1.8); q.lineTo(fs, 0); q.lineTo(0, fs * 1.8); q.lineTo(-fs, 0);
+      q.closePath();
+      q.fill();
+      q.strokeStyle = '#17151ce6';
+      q.lineWidth = 1.5;
+      q.stroke();
+      q.restore();
     }
 
     for (let i = 0; i < 11; i++) {
@@ -663,20 +666,20 @@ export function drawFlash(ctx, state, hit) {
       const r = 60 + ((i * 43) % 90);
       const sx = hit.x + Math.cos(ang) * r * 0.8 + dir * 40;
       const sy = hit.y + (Math.sin(ang) * 0.6 - 0.25) * r;
-      ctx.globalAlpha = 0.9 * a;
-      ctx.fillStyle = i % 2 ? OR : YL;
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.rotate(ang + 0.5);
+      q.globalAlpha = 0.9 * a;
+      q.fillStyle = i % 2 ? OR : YL;
+      q.save();
+      q.translate(sx, sy);
+      q.rotate(ang + 0.5);
       const s = 3 + (i % 3);
-      ctx.beginPath();
-      ctx.moveTo(0, -s * 1.8); ctx.lineTo(s, 0); ctx.lineTo(0, s * 1.8); ctx.lineTo(-s, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      q.beginPath();
+      q.moveTo(0, -s * 1.8); q.lineTo(s, 0); q.lineTo(0, s * 1.8); q.lineTo(-s, 0);
+      q.closePath();
+      q.fill();
+      q.restore();
     }
   }
-  ctx.restore();
+  q.restore();
 }
 
 function addParticle(state, p) {
@@ -685,22 +688,22 @@ function addParticle(state, p) {
     life: p.life, maxLife: p.life, kind: p.kind || 'spark',
     size: p.size || 4, color: p.color || PALETTE.gold, grav: p.grav ?? 0,
     text: p.text || '', sub: p.sub || '', rot: p.rot || 0, vr: p.vr || 0, dir: p.dir || 1,
-    behind: !!p.behind, points: p.points || 0, rim: !!p.rim,
+    behind: !!p.behind, points: p.points || 0, rim: !!p.rim, al: p.al || 0,
   });
 }
 
-export function roundRectPath(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.arcTo(x + w, y, x + w, y + r, r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
-  ctx.lineTo(x + r, y + h);
-  ctx.arcTo(x, y + h, x, y + h - r, r);
-  ctx.lineTo(x, y + r);
-  ctx.arcTo(x, y, x + r, y, r);
-  ctx.closePath();
+export function roundRectPath(q, x, y, w, h, r) {
+  q.beginPath();
+  q.moveTo(x + r, y);
+  q.lineTo(x + w - r, y);
+  q.arcTo(x + w, y, x + w, y + r, r);
+  q.lineTo(x + w, y + h - r);
+  q.arcTo(x + w, y + h, x + w - r, y + h, r);
+  q.lineTo(x + r, y + h);
+  q.arcTo(x, y + h, x, y + h - r, r);
+  q.lineTo(x, y + r);
+  q.arcTo(x, y, x + r, y, r);
+  q.closePath();
 }
 
 function burst(state, x, y, n, color, speed, life, size) {

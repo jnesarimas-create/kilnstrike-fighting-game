@@ -34,8 +34,8 @@ export function runGameLoop() {
     ui = 'fight';
 
     const paint = () => {
-      ctx.clearRect(0, 0, ARENA_W, ARENA_H);
-      drawFightFrame(ctx, state, shot);
+      q.clearRect(0, 0, ARENA_W, ARENA_H);
+      drawFightFrame(q, state, shot);
       requestAnimationFrame(paint);
     };
     requestAnimationFrame(paint);
@@ -47,7 +47,7 @@ export function runGameLoop() {
 }
 
 const canvas = document.getElementById('arena');
-const ctx = canvas.getContext('2d');
+const q = canvas.getContext('2d');
 const statusEl = document.getElementById('status');
 
 let ui = 'title';
@@ -182,81 +182,89 @@ function cameraFor(state, shot) {
   return { cx, cy, zoom };
 }
 
-function drawWorld(ctx, state, shot) {
+function drawWorld(q, state, shot) {
   const cam = cameraFor(state, shot);
-  ctx.save();
-  ctx.translate(640, 400);
-  ctx.scale(cam.zoom, cam.zoom);
-  ctx.translate(-cam.cx, -cam.cy);
-  drawStage(ctx, state);
+  q.save();
+  q.translate(640, 400);
+  q.scale(cam.zoom, cam.zoom);
+  q.translate(-cam.cx, -cam.cy);
+  drawStage(q, state);
+  const pool = q.createRadialGradient(640, FLOOR_Y + 30, 20, 640, FLOOR_Y + 30, 380);
+  pool.addColorStop(0, '#ffcf8f2e'); pool.addColorStop(1, '#ffcf8f00');
+  q.fillStyle = pool; q.beginPath(); q.ellipse(640, FLOOR_Y + 30, 380, 80, 0, 0, Math.PI * 2); q.fill();
+for (const f of [state.p1, state.p2]) {
+  const pl = q.createRadialGradient(f.x, FLOOR_Y + 30, 8, f.x, FLOOR_Y + 30, 150);
+  pl.addColorStop(0, '#ffcf8f2a'); pl.addColorStop(1, '#ffcf8f00');
+  q.fillStyle = pl; q.beginPath(); q.ellipse(f.x, FLOOR_Y + 30, 150, 34, 0, 0, Math.PI * 2); q.fill();
+}
   if (state.phase === 'matchEnd' || shot === 'winner') {
-    const dusk = ctx.createLinearGradient(0, 0, 0, 660);
+    const dusk = q.createLinearGradient(0, 0, 0, 660);
     dusk.addColorStop(0, '#d2732a3d');
     dusk.addColorStop(1, '#ffaf5500');
-    ctx.fillStyle = dusk;
-    ctx.fillRect(-20, 0, ARENA_W + 40, 660);
+    q.fillStyle = dusk;
+    q.fillRect(-20, 0, ARENA_W + 40, 660);
     const winner = state.p1.state === 'win' ? state.p1 : state.p2.state === 'win' ? state.p2 : null;
     if (winner) {
-      const halo = ctx.createRadialGradient(winner.x, winner.y - 90, 10, winner.x, winner.y - 90, 260);
+      const halo = q.createRadialGradient(winner.x, winner.y - 90, 10, winner.x, winner.y - 90, 260);
       halo.addColorStop(0, '#ffaf554d');
       halo.addColorStop(1, '#ffaf5500');
-      ctx.fillStyle = halo;
-      ctx.fillRect(winner.x - 260, winner.y - 350, 520, 520);
-      const bg = ctx.createLinearGradient(0, -20, 0, FLOOR_Y - 30);
+      q.fillStyle = halo;
+      q.fillRect(winner.x - 260, winner.y - 350, 520, 520);
+      const bg = q.createLinearGradient(0, -20, 0, FLOOR_Y - 30);
       bg.addColorStop(0, '#ffd98a24'); bg.addColorStop(1, '#ffd98a00');
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = bg; ctx.beginPath();
+      q.save(); q.globalCompositeOperation = 'lighter'; q.fillStyle = bg; q.beginPath();
       for (const o of [-320, 90, 400]) { const bx = winner.x + o, y1 = FLOOR_Y - 30;
-        ctx.moveTo(bx - 14, -20); ctx.lineTo(bx + 14, -20); ctx.lineTo(bx - 30, y1); ctx.lineTo(bx - 58, y1); ctx.closePath(); }
-      ctx.fill(); ctx.restore();
+        q.moveTo(bx - 14, -20); q.lineTo(bx + 14, -20); q.lineTo(bx - 30, y1); q.lineTo(bx - 58, y1); q.closePath(); }
+      q.fill(); q.restore();
     }
   }
-  drawHitstopAtmosphere(ctx, state);
+  drawHitstopAtmosphere(q, state);
 
-  drawVfx(ctx, state, 'behind');
+  drawVfx(q, state, 'behind');
   if (state.hitstop > 0 && state.lastHit?.kind === 'counter') {
     const att = state.p1.facing === state.lastHit.dir ? state.p1 : state.p2;
     if (att && att.state === 'attack') {
       for (const [o, a] of [[14, 0.22], [28, 0.09]]) {
-        ctx.save(); ctx.globalAlpha = a; ctx.translate(-o * att.facing, 0);
-        drawFighter(ctx, att, state, state.frame, true); ctx.restore();
+        q.save(); q.globalAlpha = a; q.translate(-o * att.facing, 0);
+        drawFighter(q, att, state, state.frame, true); q.restore();
       }
-      ctx.save(); ctx.fillStyle = '#bcd6ff80';
-      for (let i = 0; i < 3; i++) { const y = att.y - 40 - i * 34, x = att.x - att.facing * (62 + i * 14), L = 46 - i * 6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - att.facing * L, y - 2.5); ctx.lineTo(x - att.facing * L, y + 2.5); ctx.closePath(); ctx.fill(); }
-      ctx.restore();
+      q.save(); q.fillStyle = '#bcd6ff80';
+      for (let i = 0; i < 3; i++) { const y = att.y - 40 - i * 34, x = att.x - att.facing * (62 + i * 14), L = 46 - i * 6; q.beginPath(); q.moveTo(x, y); q.lineTo(x - att.facing * L, y - 2.5); q.lineTo(x - att.facing * L, y + 2.5); q.closePath(); q.fill(); }
+      q.restore();
     }
   }
   const order = state.p1.x <= state.p2.x ? [state.p2, state.p1] : [state.p1, state.p2];
-  for (const f of order) drawFighter(ctx, f, state, state.frame);
-  drawVfx(ctx, state);
-  if (state.mode === 'training') drawTrainingOverlay(ctx, state);
-  ctx.restore();
+  for (const f of order) drawFighter(q, f, state, state.frame);
+  drawVfx(q, state);
+  if (state.mode === 'training') drawTrainingOverlay(q, state);
+  q.restore();
   return cam;
 }
 
-function drawFightFrame(ctx, state, shot) {
-  const cam = drawWorld(ctx, state, shot);
-  if (shot === 'cover') {
-    const vg = ctx.createRadialGradient(640, 400, 300, 640, 400, 800);
-    vg.addColorStop(0, '#462d1400');
-    vg.addColorStop(0.72, '#462d1400');
-    vg.addColorStop(1, '#462d1414');
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, 1280, 800);
+function drawFightFrame(q, state, shot) {
+  const cam = drawWorld(q, state, shot);
+  {
+    const vg = q.createRadialGradient(640, 400, 300, 640, 400, 800);
+    vg.addColorStop(0, '#1a120a00');
+    vg.addColorStop(0.55, '#1a120a00');
+    vg.addColorStop(1, '#1a120a52');
+    q.fillStyle = vg;
+    q.fillRect(0, 0, 1280, 800);
   }
   if (state.flash > 0) {
     const hit = state.lastHit ? {
       x: (state.lastHit.x - cam.cx) * cam.zoom + 640,
       y: (state.lastHit.y - cam.cy) * cam.zoom + 400,
     } : null;
-    drawFlash(ctx, state, hit);
+    drawFlash(q, state, hit);
   }
-  drawHud(ctx, state);
+  drawHud(q, state);
 }
 
 function render() {
-  ctx.clearRect(0, 0, ARENA_W, ARENA_H);
+  q.clearRect(0, 0, ARENA_W, ARENA_H);
   if (ui === 'fight' && match) {
-    drawFightFrame(ctx, match, null);
+    drawFightFrame(q, match, null);
     return;
   }
   if (ui === 'title') { drawTitle(); return; }
@@ -264,58 +272,58 @@ function render() {
   drawSelect();
 }
 
-function drawTrainingOverlay(ctx, state) {
-  ctx.save();
+function drawTrainingOverlay(q, state) {
+  q.save();
   for (const f of [state.p1, state.p2]) {
     for (const h of getHurtboxes(f)) {
-      ctx.strokeStyle = '#28b45ae6';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(h.x, h.y, h.w, h.h);
+      q.strokeStyle = '#28b45ae6';
+      q.lineWidth = 2;
+      q.strokeRect(h.x, h.y, h.w, h.h);
     }
     if (f.move) {
       const box = getActiveHitbox(f, f.move, f.moveFrame);
       if (box) {
-        ctx.fillStyle = '#ff3c2873';
-        ctx.fillRect(box.x, box.y, box.w, box.h);
+        q.fillStyle = '#ff3c2873';
+        q.fillRect(box.x, box.y, box.w, box.h);
       }
-      ctx.font = F(700, 14);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = INK;
+      q.font = F(700, 14);
+      q.textAlign = 'center';
+      q.fillStyle = INK;
       const adv = f.move ? `block ${f.move.blockAdv >= 0 ? '+' : ''}${f.move.blockAdv}` : '';
-      ctx.fillText(`${f.move.name}  ${f.move.startup}/${f.move.active}/${f.move.recovery}  ${adv}`, f.x, f.y - f.def.bodyH - 30);
+      q.fillText(`${f.move.name}  ${f.move.startup}/${f.move.active}/${f.move.recovery}  ${adv}`, f.x, f.y - f.def.bodyH - 30);
     }
   }
-  ctx.restore();
+  q.restore();
 }
 
 const F=(w,s,i='')=>i+w+' '+s+'px system-ui,sans-serif';
-const T=(s,x,y,w,z,c)=>{ctx.font=F(w,z);ctx.fillStyle=c;ctx.fillText(s,x,y);};
+const T=(s,x,y,w,z,c)=>{q.font=F(w,z);q.fillStyle=c;q.fillText(s,x,y);};
 
 function drawTitle() {
-  drawStage(ctx, { frame: 240, p1: { x: 440 }, p2: { x: 840 }, shake: 0 });
+  drawStage(q, { frame: 240, p1: { x: 440 }, p2: { x: 840 }, shake: 0 });
   menuRows = [];
-  ctx.save();
-  ctx.textAlign = 'center';
-  ctx.fillStyle = INK;
-  ctx.font = F(900, 110);
-  ctx.lineWidth = 10;
-  ctx.strokeStyle = '#fff8ea';
-  ctx.strokeText('KILNSTRIKE', 640, 300);
-  ctx.fillText('KILNSTRIKE', 640, 300);
+  q.save();
+  q.textAlign = 'center';
+  q.fillStyle = INK;
+  q.font = F(900, 110);
+  q.lineWidth = 10;
+  q.strokeStyle = '#fff8ea';
+  q.strokeText('KILNSTRIKE', 640, 300);
+  q.fillText('KILNSTRIKE', 640, 300);
   T('A pottery-foundry martial arts bout — two fighters, one kiln', 640, 350, 700, 26, '#5e4636');
   T('PRESS ENTER', 640, 470, 900, 30, '#b82924');
   T('P1: A/D move · W jump · S crouch · F light · G heavy · H special · R throw', 640, 560, 700, 18, '#5e4636');
-  ctx.fillText('P2: Arrows · J light · K heavy · L special · U throw', 640, 590);
-  ctx.fillText('Best of 3 rounds · 99 seconds · Kiln Meter builds as you fight', 640, 620);
+  q.fillText('P2: Arrows · J light · K heavy · L special · U throw', 640, 590);
+  q.fillText('Best of 3 rounds · 99 seconds · Kiln Meter builds as you fight', 640, 620);
   menuRows.push({ y0: 430, y1: 500, code: 'Enter' });
-  ctx.restore();
+  q.restore();
 }
 
 function drawMode() {
-  drawStage(ctx, { frame: 240, p1: { x: 440 }, p2: { x: 840 }, shake: 0 });
+  drawStage(q, { frame: 240, p1: { x: 440 }, p2: { x: 840 }, shake: 0 });
   menuRows = [];
-  ctx.save();
-  ctx.textAlign = 'center';
+  q.save();
+  q.textAlign = 'center';
   T('CHOOSE YOUR BOUT', 640, 220, 900, 54, INK);
   const modes = [
     ['1 — TWO PLAYERS', 'Local versus on one keyboard'],
@@ -325,49 +333,49 @@ function drawMode() {
   modes.forEach((m, i) => {
     const y = 330 + i * 110;
     const sel = modeChoice === i;
-    ctx.fillStyle = sel ? '#f2b234e6' : '#fff8ead9';
-    ctx.fillRect(340, y - 44, 600, 84);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(340, y - 44, 600, 84);
+    q.fillStyle = sel ? '#f2b234e6' : '#fff8ead9';
+    q.fillRect(340, y - 44, 600, 84);
+    q.strokeStyle = INK;
+    q.lineWidth = 3;
+    q.strokeRect(340, y - 44, 600, 84);
     T(m[0], 640, y - 6, 900, 30, INK);
     T(m[1], 640, y + 24, 700, 18, '#5e4636');
     menuRows.push({ y0: y - 44, y1: y + 40, code: `Digit${i + 1}` });
   });
   T('Press 1, 2 or 3 — then Enter', 640, 690, 700, 18, '#5e4636');
-  ctx.restore();
+  q.restore();
 }
 
 function drawSelect() {
-  drawStage(ctx, { frame: 240, p1: { x: 440 }, p2: { x: 840 }, shake: 0 });
+  drawStage(q, { frame: 240, p1: { x: 440 }, p2: { x: 840 }, shake: 0 });
   menuRows = [];
-  ctx.save();
-  ctx.textAlign = 'center';
+  q.save();
+  q.textAlign = 'center';
   T('CHOOSE YOUR FIGHTER', 640, 160, 900, 48, INK);
   FIGHTER_IDS.forEach((id, i) => {
     const f = ROSTER[id];
     const x = 300 + i * 340;
     const sel1 = selP1 === i;
     const sel2 = selP2 === i;
-    ctx.fillStyle = sel1 || sel2 ? '#f2b234e6' : '#fff8ead9';
-    ctx.fillRect(x - 130, 220, 260, 300);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(x - 130, 220, 260, 300);
+    q.fillStyle = sel1 || sel2 ? '#f2b234e6' : '#fff8ead9';
+    q.fillRect(x - 130, 220, 260, 300);
+    q.strokeStyle = INK;
+    q.lineWidth = 3;
+    q.strokeRect(x - 130, 220, 260, 300);
 
-    ctx.fillStyle = f.colors.main;
-    ctx.beginPath(); ctx.arc(x, 300, 44, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = f.colors.accent;
-    ctx.beginPath(); ctx.arc(x, 300, 44, -0.6, 0.9); ctx.lineWidth = 8; ctx.stroke();
+    q.fillStyle = f.colors.main;
+    q.beginPath(); q.arc(x, 300, 44, 0, Math.PI * 2); q.fill();
+    q.fillStyle = f.colors.accent;
+    q.beginPath(); q.arc(x, 300, 44, -0.6, 0.9); q.lineWidth = 8; q.stroke();
     T(f.name, x, 400, 900, 30, INK);
     T(f.epithet, x, 430, 700, 17, '#5e4636');
-    ctx.fillText(f.role, x, 456);
-    ctx.fillText(`${f.hp} HP`, x, 486);
+    q.fillText(f.role, x, 456);
+    q.fillText(`${f.hp} HP`, x, 486);
     if (sel1) T('◀ P1 ▶', x, 250, 900, 22, '#2e7d5b');
     if (sel2) T('◀ P2 ▶', x, 250, 900, 22, '#b82924');
   });
   T('P1: A / D to choose   ·   P2: ← / → to choose   ·   ENTER to fight', 640, 600, 700, 20, INK);
-  ctx.restore();
+  q.restore();
 }
 
 canvas.addEventListener('click', (e) => {
