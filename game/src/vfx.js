@@ -69,11 +69,11 @@ export function handleEvents(state) {
       }
 
       addParticle(state, {
-        x: e.x + (e.dir || 1) * 112, y: e.y + 8, life: 16, size: 74,
+        x: e.x + (e.dir || 1) * 185, y: e.y + 8, life: 16, size: 62,
         color: AM, kind: 'fisttrail', dir: e.dir || 1, behind: 1,
       });
       addParticle(state, {
-        x: e.x + (e.dir || 1) * 112, y: e.y + 22, life: 14, size: 74,
+        x: e.x + (e.dir || 1) * 185, y: e.y + 22, life: 14, size: 62,
         color: YL, kind: 'fisttrail', dir: e.dir || 1, behind: 1,
       });
       addParticle(state, {
@@ -294,7 +294,7 @@ export function drawVfx(q, state, layer = 'front') {
       const d = p.dir || 1;
       for (let i = 0; i < 3; i++) {
         if (p.rim && i === 1) continue;
-        const L = p.size * (p.rim ? 2.4 : 1.5 - i * 0.35), w = p.rim ? 3 : 5 - i * 1.2, oy = p.rim ? (i ? 18 : -18) : [-12, 8, 26][i], sg = p.rim ? (i ? 1 : -1) : 0;
+        const L = p.size * (p.rim ? 2.4 : 1.5 - i * 0.35), w = p.rim ? 3 : 7 - i * 1.5, oy = p.rim ? (i ? 18 : -18) : [-12, 8, 26][i], sg = p.rim ? (i ? 1 : -1) : 0;
         q.fillStyle = p.rim ? p.color : i % 2 ? YL : AM;
         q.beginPath();
         q.moveTo(p.x, p.y + oy - w);
