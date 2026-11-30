@@ -69,12 +69,8 @@ export function handleEvents(state) {
       }
 
       addParticle(state, {
-        x: e.x + (e.dir || 1) * 185, y: e.y + 8, life: 16, size: 62,
+        x: e.x + (e.dir || 1) * 185, y: e.y + 15, life: 16, size: 62, al: 0.78,
         color: AM, kind: 'fisttrail', dir: e.dir || 1, behind: 1,
-      });
-      addParticle(state, {
-        x: e.x + (e.dir || 1) * 185, y: e.y + 22, life: 14, size: 62,
-        color: YL, kind: 'fisttrail', dir: e.dir || 1, behind: 1,
       });
       addParticle(state, {
         x: e.x + (e.dir || 1) * 52, y: e.y + 8, life: 12, size: 20,
@@ -290,11 +286,18 @@ export function drawVfx(q, state, layer = 'front') {
       q.restore();
     } else if (p.kind === 'fisttrail') {
       q.save();
-      q.globalAlpha = Math.min(1, t * 1.8) * (p.rim ? 0.55 : 1);
       const d = p.dir || 1;
+      if (!p.rim) {
+        q.globalAlpha = Math.min(1, t * 1.8) * 0.16;
+        q.fillStyle = AM;
+        q.beginPath();
+        q.ellipse(p.x + d * p.size * 0.75, p.y + 8, p.size * 0.95, 30, 0, 0, TAU);
+        q.fill();
+      }
+      q.globalAlpha = Math.min(1, t * 1.8) * (p.rim ? 0.55 : p.al || 1);
       for (let i = 0; i < 3; i++) {
         if (p.rim && i === 1) continue;
-        const L = p.size * (p.rim ? 2.4 : 1.5 - i * 0.35), w = p.rim ? 3 : 7 - i * 1.5, oy = p.rim ? (i ? 18 : -18) : [-12, 8, 26][i], sg = p.rim ? (i ? 1 : -1) : 0;
+        const L = p.size * (p.rim ? 2.4 : [1.65, 1.15, 0.85][i]), w = p.rim ? 3 : [8, 5, 3][i], oy = p.rim ? (i ? 18 : -18) : [-16, 2, 28][i], sg = p.rim ? (i ? 1 : -1) : 0;
         q.fillStyle = p.rim ? p.color : i % 2 ? YL : AM;
         q.beginPath();
         q.moveTo(p.x, p.y + oy - w);
@@ -685,7 +688,7 @@ function addParticle(state, p) {
     life: p.life, maxLife: p.life, kind: p.kind || 'spark',
     size: p.size || 4, color: p.color || PALETTE.gold, grav: p.grav ?? 0,
     text: p.text || '', sub: p.sub || '', rot: p.rot || 0, vr: p.vr || 0, dir: p.dir || 1,
-    behind: !!p.behind, points: p.points || 0, rim: !!p.rim,
+    behind: !!p.behind, points: p.points || 0, rim: !!p.rim, al: p.al || 0,
   });
 }
 
