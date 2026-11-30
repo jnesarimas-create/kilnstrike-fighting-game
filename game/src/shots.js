@@ -36,7 +36,7 @@ export const SHOT_SCENARIOS = {
       { at: 5, p1: { held: ['right'], press: ['special'] } },
     ],
     capture: { type: 'frame', at: 40 },
-    badges: [{ text: 'WHIFF PUNISH!', x: 640, y: 210, size: 15 }],
+    badges: [{ text: 'WHIFF PUNISH!', sub: 'LONG REACH', x: 640, y: 235, size: 15 }],
   },
   winner: {
     id: 'winner', file: '04-winner.jpg', p1: 'mara', p2: 'tark', seed: 33,
@@ -107,7 +107,7 @@ export function runDeterministicShot(id, log) {
     for (const b of sc.badges) {
       state.particles.push({
         x: b.x, y: b.y, vx: 0, vy: 0, life: 60, maxLife: 60,
-        kind: 'badge', size: b.size || 14, color: '#ffd97a', text: b.text, rot: 0, vr: 0, grav: 0,
+        kind: 'badge', size: b.size || 14, color: '#ffd97a', text: b.text, sub: b.sub || '', rot: 0, vr: 0, grav: 0,
       });
     }
   }

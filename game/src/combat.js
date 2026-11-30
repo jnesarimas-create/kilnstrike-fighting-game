@@ -1,7 +1,7 @@
 
 
 import {
-  WALL_LEFT, WALL_RIGHT, FLOOR_Y, GRAVITY, JUMP_VY, WALK_SPEED,
+  WALL_LEFT, WALL_RIGHT, FLOOR_Y, GRAVITY, JUMP_VY,
   THROW_TECH_WINDOW, COUNTER_DAMAGE_BONUS, COUNTER_HITSTOP_BONUS, CHIP_RATE,
 } from './config.js';
 import {
@@ -14,20 +14,6 @@ export function computeHitstopFrames(move, counter, blocked) {
   let f = blocked ? Math.max(2, Math.round(move.hitstop * 0.6)) : move.hitstop;
   if (counter) f += COUNTER_HITSTOP_BONUS;
   return Math.min(12, Math.max(2, f));
-}
-
-function startMove(fighter, move) {
-  fighter.state = 'attack';
-  fighter.stateFrame = 0;
-  fighter.move = move;
-  fighter.moveFrame = 0;
-  fighter.hasHit = false;
-  fighter.projectileSpawned = false;
-  fighter.meter = Math.max(0, fighter.meter - (move.meterCost || 0));
-  fighter.crouching = false;
-  if (move.leap && move.leap.vy < 0) {
-
-  }
 }
 
 export function applyPushback(att, def, amount) {
@@ -54,7 +40,7 @@ export function resolveHitAndBlock(att, def, move, ctx) {
     def.blocking = true;
     applyPushback(att, def, move.pushback);
     att.meter = Math.min(100, att.meter + 4);
-    ctx.events.push({ type: 'block', x: def.x + def.facing * (def.def.bodyW / 2 + 8), y: def.y - def.def.bodyH * 0.8, move: move.id, chip, dir: def.facing, bx: def.x - def.facing * 34, by: def.y });
+    ctx.events.push({ type: 'block', x: def.x + def.facing * (def.def.bodyW / 2 + 8), y: def.y - def.def.bodyH * 0.8, move: move.id, chip, blockAdv: move.blockAdv, dir: def.facing, bx: def.x - def.facing * 34, by: def.y });
     return { result: 'block', counter: false };
   }
   let damage = move.damage;
@@ -202,7 +188,7 @@ export function stepFighter(fighter, foe, input, ctx) {
     } else if (fighter.crouching) {
       fighter.state = 'crouch';
     } else {
-      fighter.state = fighter.blocking ? 'idle' : 'idle';
+      fighter.state = 'idle';
     }
   }
 
@@ -214,16 +200,24 @@ export function stepFighter(fighter, foe, input, ctx) {
       startMove(fighter, fighter.def.moves.throw);
     } else {
       const move = pickMove(fighter, action, input);
-      if (move && meterCostOk(fighter, move)) {
-        if (move.airOnly && !fighter.airborne) {
-
-        } else {
-          startMove(fighter, move);
-        }
+      if (move && meterCostOk(fighter, move) && !(move.airOnly && !fighter.airborne)) {
+        startMove(fighter, move);
       }
     }
   }
   applyFighterPhysics(fighter);
+}
+
+
+function startMove(fighter, move) {
+  fighter.state = 'attack';
+  fighter.stateFrame = 0;
+  fighter.move = move;
+  fighter.moveFrame = 0;
+  fighter.hasHit = false;
+  fighter.projectileSpawned = false;
+  fighter.meter = Math.max(0, fighter.meter - (move.meterCost || 0));
+  fighter.crouching = false;
 }
 
 function pickMove(fighter, action, input) {

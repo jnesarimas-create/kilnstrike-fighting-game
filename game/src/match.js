@@ -4,7 +4,6 @@ import { FLOOR_Y, ROUND_TIME, ROUNDS_TO_WIN, WALL_LEFT, WALL_RIGHT } from './con
 import { ROSTER } from './fighters.js';
 import { stepFighter, resolveHitAndBlock, computeHitstopFrames } from './combat.js';
 import { InputBuffer } from './input.js';
-import { nextRand } from './rng.js';
 import { aiTick } from './ai.js';
 
 export function makeFighter(def, x, facing) {
@@ -42,29 +41,6 @@ export function createMatchState(p1Id, p2Id, opts = {}) {
     flash: 0,
     lastHit: null,
   };
-}
-
-function announce(state, text, sub, ttl = 70) {
-  state.announcements.push({ text, sub: sub || '', frame: state.frame, ttl });
-}
-
-function startRound(state) {
-  state.phase = 'intro';
-  state.phaseFrame = 0;
-  state.timerFrames = ROUND_TIME * 60;
-  state.projectiles.length = 0;
-  state.hitstop = 0;
-  for (const f of [state.p1, state.p2]) {
-    f.hp = f.def.hp;
-    f.meter = Math.min(f.meter, 100);
-    f.x = f === state.p1 ? 440 : 840;
-    f.y = FLOOR_Y;
-    f.vx = 0; f.vy = 0;
-    f.facing = f === state.p1 ? 1 : -1;
-    f.state = 'idle'; f.stateFrame = 0; f.move = null; f.moveFrame = 0;
-    f.hasHit = false; f.stun = 0; f.airborne = false; f.crouching = false; f.blocking = false;
-  }
-  announce(state, `ROUND ${state.round}`, `${state.p1.def.name}  vs  ${state.p2.def.name}`);
 }
 
 export function stepFixedFrame(state, p1Input, p2Input) {
@@ -167,6 +143,30 @@ export function stepFixedFrame(state, p1Input, p2Input) {
   }
   stepParticles(state);
   return state;
+}
+
+
+function announce(state, text, sub, ttl = 70) {
+  state.announcements.push({ text, sub: sub || '', frame: state.frame, ttl });
+}
+
+function startRound(state) {
+  state.phase = 'intro';
+  state.phaseFrame = 0;
+  state.timerFrames = ROUND_TIME * 60;
+  state.projectiles.length = 0;
+  state.hitstop = 0;
+  for (const f of [state.p1, state.p2]) {
+    f.hp = f.def.hp;
+    f.meter = Math.min(f.meter, 100);
+    f.x = f === state.p1 ? 440 : 840;
+    f.y = FLOOR_Y;
+    f.vx = 0; f.vy = 0;
+    f.facing = f === state.p1 ? 1 : -1;
+    f.state = 'idle'; f.stateFrame = 0; f.move = null; f.moveFrame = 0;
+    f.hasHit = false; f.stun = 0; f.airborne = false; f.crouching = false; f.blocking = false;
+  }
+  announce(state, `ROUND ${state.round}`, `${state.p1.def.name}  vs  ${state.p2.def.name}`);
 }
 
 function separateBodies(a, b) {
