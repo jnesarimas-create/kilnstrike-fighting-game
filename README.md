@@ -1229,3 +1229,79 @@ planned additions, so the revision opens with a byte reclaim (the
   thumbnail scale. Honest caveats: the lead-arm highlight is crisp
   but subtle (~2 px, reads best at full res); the bottom rim arc on
   the gauntlet is fainter than the top one at alpha 0.55.
+
+## Revision 17
+
+Advisor: Claude (FableAI, Sonnet 5.5) — Rev 16 audited FLAT vs Rev 15
+(~#12–#36, ~22–32% Top-10), so per the standing rule Claude advised
+this revision and Gemini checked it. Claude agreed with both of
+Gemini's Rev 16 blockers and disagreed on method in two places:
+keep the 2-segment sleeve structure and change only color/width/ghost
+behavior (the defect is contrast, not the kink — saves ~200 B of
+vector math), and apply size 74 to BOTH behind wake particles
+(parallel amber/yellow streaks read as a wake, not noise).
+
+- **Sleeve stripe (render-fighter.js):** the 100%-opaque `#e8f1ff`
+  2·s rim became a soft translucent sunlit cobalt highlight
+  (`#8cb2ff59`, ~35% alpha, 1.4·s), skipped entirely on the ghost
+  pass (`if (!ghost)`).
+- **Ghost-aware armDark (render-fighter.js):** `armDark` routes
+  through `c.dark` (`#162c56`) when ghost is true, fixing both
+  Mara's `#0e1c38` and Tark's `#a86f45` rear arms on the echo.
+- **Wake (vfx.js):** behind:1 fisttrail anchor `e.x + d * 52` →
+  `e.x + d * 112`, size 74 on both particles, vertical offsets
+  `[-28, -4, 24]` → `[-12, 8, 26]` (below the chin/beard line).
+- **Ghost contrast (main.js):** first afterimage alpha 0.18 → 0.22;
+  second echo stays 0.09.
+- **Verification:** 22/22 combat tests pass; playtest CLEAN; game
+  states identical to Rev 16 (hitstop 9/4/0/0, timers 58/74/66/41);
+  dossier deterministic; dossier text **163,173/163,840 B (667 B
+  real headroom, NO cut line, all 16 sources whole)**; game/
+  162,106 B, 16 files.
+- Gemini audited **~#10–#30 (~26–36% Top-10)** — "Cleanest build
+  yet; firmly inside Top 10–50, on the Top-10 doorstep." A clean
+  increase over Rev 15's ~#12–#36. Remaining blockers: the 02-block
+  wake is still ~98% hidden behind Tark's torso (Gemini counts only
+  ~1 px of visible tip at thumbnail scale, vs the builder's 34.5 px
+  probe), and the Criterion 4 art-fidelity ceiling against Top-10
+  finalists.
+- **Submitted and accepted 11:51:47 WIB as "Pure Apex"
+  (01a22acb-7a29-7317-a890-4ab8b06ff1b1), commit 51346e6** — counts
+  from round 3 (cutoff 13:00 WIB).
+
+## Revision 18
+
+Gemini's one last low-risk micro-polish (projected ~#10–#28,
+~28–38% Top-10), built on the submitted Rev 17 state.
+
+- **Wake breakout (vfx.js):** behind:1 fisttrail anchor
+  `e.x + d * 112` → `e.x + d * 185`, size 74 → 62, base
+  half-width `5 - i * 1.2` → `7 - i * 1.5`, so all three tapered
+  amber-gold speed wedges clear Tark's crimson back instead of
+  ending inside his torso. Runtime probe: wedge tips at screen
+  x 363.6, ~105 px past Tark's back edge (screen 468.5).
+- **Sleeve rim (render-fighter.js):** the translucent `#8cb2ff59`
+  rim now curves through the elbow with a single
+  `quadraticCurveTo` (elbow point as control) instead of two
+  straight `lineTo` segments — no kink on 01-cover or 03-spacing.
+- **Byte budget:** all three edits byte-neutral by construction;
+  the rim curve saves one line (−6 B total). No reclaim needed.
+- **Verification:** 22/22 combat tests pass; playtest CLEAN (0
+  console/page errors, 0 external requests); all 4 shots show
+  identical game states to Rev 17 (cover 646/389, block 950/1080,
+  spacing 700/900 + 1 projectile, winner matchEnd 380/0; hitstop
+  9/4/0/0, timers 58/74/66/41) — zero gameplay or timing change;
+  dossier deterministic (two runs byte-identical, sha256
+  `9acaac92…`); dossier text **163,167/163,840 B (673 B real
+  headroom, NO cut line, all 16 sources whole)**; game/ 162,100 B,
+  16 files; index.html 726 B; screenshots 1280×800 at 150,640 /
+  146,115 / 148,824 / 150,744 B; contact sheet rebuilt (114,523 B).
+  Exports intact (drawFighter line 7, drawVfx line 147, drawStage
+  line 6, drawHud line 7, bootKilnstrike/runGameLoop lines 15/19).
+  Pixel-verified by looking at all 4 JPEGs plus 5 crops: on
+  02-block, five amber-gold wedges burst into open mountain air
+  behind Tark's back and read immediately at 256×160 thumbnail
+  scale, with nothing poking under his nose/beard; the sleeve rim
+  is a soft translucent sheen with a smooth elbow curve on 01-cover
+  and 03-spacing and no rim on the ghost echo; contact sheet reads
+  distinctly at thumbnail scale.
